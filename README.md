@@ -24,6 +24,16 @@
 
 ---
 
+## About
+
+A personal budget app that runs entirely in your browser. Log income and expenses in seconds, set a monthly limit for each category and see at a glance where your money goes and how much you can still spend today.
+
+It is built for the everyday money routine: rent and subscriptions are posted automatically as recurring bills, bills due in the next seven days are listed, and a daily allowance shows how much is safe to spend for the rest of the month. You can compare this month with last month, save towards goals, reuse frequent entries with one tap, search and filter your history, edit or undo any change, and back everything up to a file.
+
+**Who it's for:** students, families and anyone who wants a simple monthly budget without creating an account.
+
+**Privacy:** there is no server and no sign-up. Data stays in your browser's storage until you export it.
+
 ## The product
 
 Most budgeting apps ask for an account and a setup wizard before you can log a single expense, so people stop using them.
