@@ -141,8 +141,62 @@ footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1
 footer p { margin: 0.2rem 0; }
 footer a { color: var(--accent-strong); }
 
+
+/* ---------- Everyday tools ---------- */
+.allowance { margin: 0.5rem 0 0; font-size: 0.92rem; color: var(--accent-strong); font-weight: 600; min-height: 1.2em; }
+.allowance.low { color: var(--warn); }
+.hint { color: var(--muted); font-size: 0.88rem; margin: -0.4rem 0 0.8rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
+.chips:empty { display: none; }
+.chip { background: var(--accent-soft); color: var(--accent-strong); border: 1px solid #cdebdc; border-radius: 99px; padding: 0.3rem 0.7rem; font-size: 0.82rem; font-weight: 600; }
+.chip:hover { background: #d7f0e3; }
+.form-buttons { display: flex; gap: 0.5rem; }
+.form-buttons > button[type="submit"] { flex: 1; }
+.form-section.editing { outline: 2px dashed var(--accent); outline-offset: 6px; border-radius: 6px; }
+.filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.7rem; }
+.filters > * { min-width: 0; }
+.button-like { display: inline-flex; align-items: center; cursor: pointer; border: 1px solid var(--line); border-radius: 10px; padding: 0.4rem 0.75rem; font-size: 0.85rem; font-weight: 600; color: var(--text); }
+.button-like:hover { background: var(--panel); }
+.actions { flex-wrap: wrap; }
+.icon-btn { background: transparent !important; color: var(--muted); padding: 0.1rem 0.4rem; font-size: 0.95rem; line-height: 1; }
+.icon-btn:hover { color: var(--accent-strong); }
+.tag { display: inline-block; margin-left: 0.35rem; padding: 0 0.4rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent-strong); font-size: 0.72rem; font-weight: 600; vertical-align: middle; }
+
+.compare { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.compare th, .compare td { padding: 0.45rem 0.4rem; border-bottom: 1px solid var(--line); text-align: right; }
+.compare th:first-child, .compare td:first-child { text-align: left; }
+.compare th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.compare .up { color: var(--danger); font-weight: 600; }
+.compare .down { color: var(--accent-strong); font-weight: 600; }
+.compare[hidden] { display: none; }
+
+.due { display: grid; gap: 0.4rem; margin-bottom: 0.8rem; }
+.due:empty { display: none; }
+.due-item { background: #fff8eb; border: 1px solid #f3dfb8; color: #7a4d06; border-radius: 10px; padding: 0.55rem 0.75rem; font-size: 0.9rem; }
+.plain-list { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.5rem; }
+.plain-list li { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 0.55rem 0.75rem; }
+.plain-list .meta { color: var(--muted); font-size: 0.85rem; }
+.goal { flex-direction: column; align-items: stretch !important; }
+.goal-head { display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+.goal-actions { display: flex; gap: 0.4rem; align-items: center; }
+.goal-actions input { max-width: 8rem; padding: 0.35rem 0.5rem; }
+.goal-actions button { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+.goal.done .bar-fill { background: var(--accent-strong); }
+
+.toast {
+  position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 0.9rem; z-index: 10; width: max-content; max-width: calc(100vw - 2rem);
+  background: #ffffff; color: var(--text); border: 1px solid var(--line);
+  box-shadow: 0 10px 30px rgba(31, 42, 36, 0.15); border-radius: 12px; padding: 0.6rem 0.75rem 0.6rem 1rem; font-size: 0.92rem;
+}
+.toast[hidden] { display: none; }
+.toast button { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+
 @media (max-width: 600px) {
   .container { margin: 0; border-radius: 0; border-left: 0; border-right: 0; padding: 1.5rem 1rem; }
   .row { flex-direction: column; }
   .balance { font-size: 2rem; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters input[type="search"] { grid-column: 1 / -1; }
+  .goal-actions input { max-width: none; flex: 1; }
 }

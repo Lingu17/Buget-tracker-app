@@ -42,9 +42,28 @@ Most budgeting apps ask for an account and a setup wizard before you can log a s
 | **Safe input** | Empty descriptions, zero or negative amounts, wrong categories and invalid dates are rejected with a clear message. |
 | **Accessible, responsive UI** | A clean light design with labelled controls, keyboard focus styles and a layout that works on phones. |
 
+### Everyday money tools
+
+Ten tools for the things people actually do with a budget every week:
+
+| # | Tool | What it does |
+| :--- | :--- | :--- |
+| 1 | **Search & filter** | Find any entry by text, and narrow the history to income or expenses and one category. Press `/` to jump to search. |
+| 2 | **Edit entries** | Fix a typo, amount or date with the ✎ button; the edit is validated like a new entry. `Esc` cancels. |
+| 3 | **Undo** | Deleting an entry, a goal, a recurring bill or the whole history shows an *Undo* toast for six seconds. |
+| 4 | **Recurring bills & income** | Rent, salary or subscriptions are added automatically on their day each month, including months you missed; a 31st falls back to the month's last day. |
+| 5 | **Bills due this week** | Recurring expenses due in the next seven days are listed so nothing is a surprise. |
+| 6 | **Daily spending allowance** | "You can spend ₹X a day for the next N days", from what is left of your budgets (or this month's income). |
+| 7 | **Month vs last month** | Spending per category against the previous month with the percentage change. |
+| 8 | **Quick add** | Entries you repeat (coffee, groceries, metro card) become one-tap chips that add them for today. |
+| 9 | **Savings goals** | Set a target, add or withdraw savings, and see an estimate of the months left at your current saving rate. |
+| 10 | **Backup & restore** | Download everything (transactions, budgets, recurring bills, goals) as JSON and restore it on another device; files are validated first. |
+
 ### A workflow you can follow
 
 **Add "Salary ₹50,000" → add "Rent ₹15,000" → set Rent budget ₹12,000 → Rent turns red: "Over budget by ₹3,000" → export the month as CSV**
+
+**Add rent as a recurring bill on the 5th → it is logged every month by itself → see "Internet due in 2 days" → check today's spending allowance → move savings into a "Laptop" goal → back up to JSON**
 
 ## Engineering decisions
 
@@ -55,6 +74,8 @@ Most budgeting apps ask for an account and a setup wizard before you can log a s
 | Logic should be testable without a browser | All calculations live in a DOM-free module that works as a browser global and a CommonJS module, covered by `node --test`. | [`js/budget.js`](js/budget.js), [`tests/`](tests/) |
 | User text is rendered back to the page | The DOM is built with `textContent`, never `innerHTML`, so descriptions cannot inject HTML. | [`js/app.js`](js/app.js) |
 | Saved data can be corrupted or storage blocked | Stored records are validated on load; storage errors are caught and the app keeps working in memory. | [`js/app.js`](js/app.js) |
+| Recurring entries must never post twice | Each rule remembers the last month it posted; on load every missed month up to today is posted once, with the day clamped to the month's length. | [`js/budget.js`](js/budget.js) |
+| A bad backup must not wipe good data | Restores go through the same validation as stored data and ask for confirmation; the previous state can be undone. | [`js/budget.js`](js/budget.js), [`js/app.js`](js/app.js) |
 | Small projects don't need a framework | Plain DOM APIs, one stylesheet and no build step keep the app instant to load and easy to read. | [`index.html`](index.html), [`style.css`](style.css) |
 
 ## Architecture
@@ -109,9 +130,9 @@ npm test
 
 ```text
 Buget-tracker-app/
-├── index.html          Layout: balance, form, chart, budgets, history
+├── index.html          Layout: balance, form, chart, budgets, comparison, bills, goals, history
 ├── style.css           Light theme and responsive layout
-├── js/budget.js        Pure logic: validation, totals, budgets, CSV
+├── js/budget.js        Pure logic: validation, totals, budgets, recurring, goals, backup, CSV
 ├── js/app.js           UI: rendering, events, localStorage
 ├── tests/              node:test suite for js/budget.js
 └── package.json        npm test script

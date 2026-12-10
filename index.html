@@ -35,10 +35,12 @@
           </div>
         </div>
         <p id="insight" class="insight" aria-live="polite"></p>
+        <p id="allowance" class="allowance" aria-live="polite"></p>
       </section>
 
       <section class="form-section" aria-labelledby="add-heading">
         <h2 id="add-heading">Add transaction</h2>
+        <div id="quickPicks" class="chips" aria-label="Quick add frequent entries"></div>
         <form id="transactionForm" novalidate>
           <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
             <label><input type="radio" name="type" value="expense" checked> Expense</label>
@@ -55,7 +57,10 @@
           <label class="sr-only" for="date">Date</label>
           <input type="date" id="date" required>
           <p id="formError" class="form-error" role="alert"></p>
-          <button type="submit">Add transaction</button>
+          <div class="form-buttons">
+            <button type="submit" id="submitBtn">Add transaction</button>
+            <button type="button" id="cancelEdit" class="ghost" hidden>Cancel</button>
+          </div>
         </form>
       </section>
 
@@ -78,18 +83,89 @@
         <p id="budgetEmpty" class="empty">Set a limit to get warned before you overspend.</p>
       </section>
 
+      <section class="compare-section" aria-labelledby="compare-heading">
+        <h2 id="compare-heading">This month vs last month</h2>
+        <p id="compareTotal" class="insight"></p>
+        <table id="compareTable" class="compare">
+          <thead><tr><th>Category</th><th>Last month</th><th>This month</th><th>Change</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="compareEmpty" class="empty">Spending from two months will appear here.</p>
+      </section>
+
+      <section class="recurring-section" aria-labelledby="recurring-heading">
+        <h2 id="recurring-heading">Bills &amp; recurring</h2>
+        <p class="hint">Rent, salary, subscriptions: added automatically on their day each month.</p>
+        <div id="dueSoon" class="due" aria-live="polite"></div>
+        <form id="recurringForm" novalidate>
+          <div class="type-toggle" role="radiogroup" aria-label="Recurring type">
+            <label><input type="radio" name="rtype" value="expense" checked> Expense</label>
+            <label><input type="radio" name="rtype" value="income"> Income</label>
+          </div>
+          <div class="row">
+            <label class="sr-only" for="rDesc">Description</label>
+            <input type="text" id="rDesc" placeholder="e.g. Rent, Netflix, Salary" maxlength="80">
+            <label class="sr-only" for="rAmount">Amount</label>
+            <input type="number" id="rAmount" placeholder="Amount (₹)" min="0.01" step="0.01" inputmode="decimal">
+          </div>
+          <div class="row">
+            <label class="sr-only" for="rCategory">Category</label>
+            <select id="rCategory"></select>
+            <label class="sr-only" for="rDay">Day of month</label>
+            <input type="number" id="rDay" placeholder="Day (1–31)" min="1" max="31" step="1">
+          </div>
+          <p id="recurringError" class="form-error" role="alert"></p>
+          <button type="submit">Add recurring</button>
+        </form>
+        <ul id="recurringList" class="plain-list"></ul>
+      </section>
+
+      <section class="goals-section" aria-labelledby="goals-heading">
+        <h2 id="goals-heading">Savings goals</h2>
+        <form id="goalForm" class="row" novalidate>
+          <label class="sr-only" for="goalName">Goal</label>
+          <input type="text" id="goalName" placeholder="Goal (e.g. Laptop)" maxlength="40">
+          <label class="sr-only" for="goalTarget">Target</label>
+          <input type="number" id="goalTarget" placeholder="Target (₹)" min="1" step="1">
+          <button type="submit">Add</button>
+        </form>
+        <p id="goalError" class="form-error" role="alert"></p>
+        <ul id="goalList" class="plain-list"></ul>
+        <p id="goalEmpty" class="empty">Save towards something: a trip, a laptop, an emergency fund.</p>
+      </section>
+
       <section class="history-section" aria-labelledby="history-heading">
         <div class="history-head">
           <h2 id="history-heading">Transaction history</h2>
           <div class="actions">
             <button type="button" id="exportBtn" class="ghost">Export CSV</button>
+            <button type="button" id="backupBtn" class="ghost">Backup</button>
+            <label class="ghost button-like" for="restoreFile">Restore</label>
+            <input type="file" id="restoreFile" accept="application/json,.json" hidden>
             <button type="button" id="clearBtn" class="ghost danger">Clear all</button>
           </div>
+        </div>
+        <div class="filters">
+          <label class="sr-only" for="search">Search</label>
+          <input type="search" id="search" placeholder="Search description or category">
+          <label class="sr-only" for="typeFilter">Type</label>
+          <select id="typeFilter">
+            <option value="all">All types</option>
+            <option value="expense">Expenses</option>
+            <option value="income">Income</option>
+          </select>
+          <label class="sr-only" for="categoryFilter">Category</label>
+          <select id="categoryFilter"></select>
         </div>
         <ul id="transactionList"></ul>
         <p id="historyEmpty" class="empty">No transactions yet. Add your first one above.</p>
       </section>
     </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toastText"></span>
+    <button type="button" id="undoBtn">Undo</button>
   </div>
 
   <footer>
