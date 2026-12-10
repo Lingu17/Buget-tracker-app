@@ -3,47 +3,99 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Budget Tracker App</title>
+  <meta name="description" content="Track income and expenses, set monthly category budgets and see where your money goes.">
+  <title>Budget Tracker</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
     <header>
       <h1>Budget Tracker</h1>
-      <p>Track your income and expenses with ease!</p>
+      <p>Log income and expenses, set category limits and spend smarter.</p>
     </header>
+
     <main>
-      <section class="balance-section">
-        <h2>Balance: <span id="balance">₹0.00</span></h2>
+      <section class="balance-section" aria-labelledby="balance-heading">
+        <div class="period">
+          <h2 id="balance-heading">Balance</h2>
+          <label class="sr-only" for="monthFilter">Period</label>
+          <select id="monthFilter"></select>
+        </div>
+        <p id="balance" class="balance">₹0.00</p>
         <div class="summary">
           <div class="income">
             <h3>Income</h3>
-            <span class="plus">+₹0.00</span>
+            <span id="income" class="plus">₹0.00</span>
           </div>
           <div class="expense">
             <h3>Expense</h3>
-            <span class="minus">-₹0.00</span>
+            <span id="expense" class="minus">₹0.00</span>
           </div>
         </div>
+        <p id="insight" class="insight" aria-live="polite"></p>
       </section>
-      <section class="form-section">
-        <h2>Add Transaction</h2>
-        <form id="transactionForm">
-          <input type="text" id="desc" placeholder="Description" required>
-          <input type="number" id="amount" placeholder="Amount (+income, -expense)" required>
-          <button type="submit">Add</button>
+
+      <section class="form-section" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add transaction</h2>
+        <form id="transactionForm" novalidate>
+          <div class="type-toggle" role="radiogroup" aria-label="Transaction type">
+            <label><input type="radio" name="type" value="expense" checked> Expense</label>
+            <label><input type="radio" name="type" value="income"> Income</label>
+          </div>
+          <label class="sr-only" for="desc">Description</label>
+          <input type="text" id="desc" placeholder="Description (e.g. Groceries)" maxlength="80" required>
+          <div class="row">
+            <label class="sr-only" for="amount">Amount</label>
+            <input type="number" id="amount" placeholder="Amount (₹)" min="0.01" step="0.01" inputmode="decimal" required>
+            <label class="sr-only" for="category">Category</label>
+            <select id="category" required></select>
+          </div>
+          <label class="sr-only" for="date">Date</label>
+          <input type="date" id="date" required>
+          <p id="formError" class="form-error" role="alert"></p>
+          <button type="submit">Add transaction</button>
         </form>
       </section>
-      <section class="history-section">
-        <h2>Transaction History</h2>
+
+      <section class="chart-section" aria-labelledby="spend-heading">
+        <h2 id="spend-heading">Spending by category</h2>
+        <ul id="spendingChart" class="bars"></ul>
+        <p id="spendingEmpty" class="empty">No expenses in this period yet.</p>
+      </section>
+
+      <section class="budget-section" aria-labelledby="budget-heading">
+        <h2 id="budget-heading">Monthly budgets</h2>
+        <form id="budgetForm" class="row">
+          <label class="sr-only" for="budgetCategory">Category</label>
+          <select id="budgetCategory"></select>
+          <label class="sr-only" for="budgetLimit">Monthly limit</label>
+          <input type="number" id="budgetLimit" placeholder="Limit (₹), 0 removes" min="0" step="1">
+          <button type="submit">Set</button>
+        </form>
+        <ul id="budgetList" class="budgets"></ul>
+        <p id="budgetEmpty" class="empty">Set a limit to get warned before you overspend.</p>
+      </section>
+
+      <section class="history-section" aria-labelledby="history-heading">
+        <div class="history-head">
+          <h2 id="history-heading">Transaction history</h2>
+          <div class="actions">
+            <button type="button" id="exportBtn" class="ghost">Export CSV</button>
+            <button type="button" id="clearBtn" class="ghost danger">Clear all</button>
+          </div>
+        </div>
         <ul id="transactionList"></ul>
+        <p id="historyEmpty" class="empty">No transactions yet. Add your first one above.</p>
       </section>
     </main>
   </div>
+
   <footer>
-    <p>&copy; 2025 Budget Tracker App</p>
-    <p> created by : Lingraj Malipatil</p>
+    <p>Data is stored only in this browser.</p>
+    <p>Created by <a href="https://github.com/Lingu17">Lingraj Malipatil</a></p>
   </footer>
-  <script src="script.js"></script>
+
+  <script src="js/budget.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

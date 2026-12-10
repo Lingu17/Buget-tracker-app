@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>A fast, dependency-free budget tracker.</strong><br />
-  Log income and expenses in one form and watch your balance, income and spending update instantly.
+  Log income and expenses, set monthly category budgets and see where your money goes, all saved in your browser.
 </p>
 
 <p align="center">
@@ -26,48 +26,59 @@
 
 ## The product
 
-Most budgeting apps ask for an account, categories and a setup wizard before you can log a single expense, so people stop using them.
+Most budgeting apps ask for an account and a setup wizard before you can log a single expense, so people stop using them.
 
-**Budget Tracker does one thing quickly: add a transaction and see where you stand.** Positive amounts are income, negative amounts are expenses, and the totals update the moment you press **Add**. It runs straight from `index.html` with no installation.
+**Budget Tracker opens instantly, needs no account and still answers the real question: where is my money going?** Log a transaction in a few seconds, set a monthly limit for the categories you care about, and get warned before you overspend. Everything is saved in your browser.
 
 | Capability | What you can do |
 | :--- | :--- |
-| **One-form entry** | Add a description and an amount: `+` for income, `-` for an expense. |
-| **Live totals** | Balance, total income and total expenses (in ₹) recalculate after every change. |
-| **Transaction history** | Every entry is listed with its amount; expenses are highlighted. |
-| **Quick correction** | Remove any transaction with its delete button and the totals update instantly. |
-| **Input validation** | Empty descriptions, non-numeric values and zero amounts are ignored. |
-| **Responsive design** | A dark, neon-green interface that works on desktop and mobile. |
+| **Fast entry** | Pick income or expense, type a description and amount, choose a category and date. |
+| **Live totals** | Balance, income and expenses (formatted in ₹ with Indian digit grouping) update after every change. |
+| **Monthly view** | Switch between months or *All time*; totals, charts and history follow the selected period. |
+| **Spending by category** | A bar chart ranks where the money went, with your savings rate and top category as a one-line insight. |
+| **Category budgets** | Set a monthly limit per expense category; bars turn amber at 80 % and red when you go over, with the amount left or over. |
+| **Saved automatically** | Transactions and budgets persist in `localStorage`, so a reload keeps your data. |
+| **Export** | Download the selected period as a CSV file for a spreadsheet. |
+| **Safe input** | Empty descriptions, zero or negative amounts, wrong categories and invalid dates are rejected with a clear message. |
+| **Accessible, responsive UI** | Labelled controls, keyboard focus styles and a layout that works on phones. |
 
 ### A workflow you can follow
 
-**Enter "Salary, 5000" → enter "Rent, -1200" → balance shows ₹3,800 → delete a mistake → totals adjust**
+**Add "Salary ₹50,000" → add "Rent ₹15,000" → set Rent budget ₹12,000 → Rent turns red: "Over budget by ₹3,000" → export the month as CSV**
 
 ## Engineering decisions
 
 | Engineering problem | Implementation | Inspect the code |
 | :--- | :--- | :--- |
-| Totals must never disagree with the list | One `updateUI()` pass rebuilds the list and recomputes income, expense and balance from the same array. | [`script.js`](script.js) |
-| Separate income and expense forms slow people down | The sign of the amount decides the type, so one form handles both. | [`script.js`](script.js) |
+| Money maths in floating point drifts (`0.1 + 0.2`) | Totals are summed in integer paise and converted back once. | [`js/budget.js`](js/budget.js) |
+| Totals must never disagree with the list | One `render()` pass derives summary, chart, budgets and history from the same filtered array. | [`js/app.js`](js/app.js) |
+| Logic should be testable without a browser | All calculations live in a DOM-free module that works as a browser global and a CommonJS module, covered by `node --test`. | [`js/budget.js`](js/budget.js), [`tests/`](tests/) |
+| User text is rendered back to the page | The DOM is built with `textContent`, never `innerHTML`, so descriptions cannot inject HTML. | [`js/app.js`](js/app.js) |
+| Saved data can be corrupted or storage blocked | Stored records are validated on load; storage errors are caught and the app keeps working in memory. | [`js/app.js`](js/app.js) |
 | Small projects don't need a framework | Plain DOM APIs, one stylesheet and no build step keep the app instant to load and easy to read. | [`index.html`](index.html), [`style.css`](style.css) |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    F[Transaction form] -->|submit| A[(transactions array)]
-    A --> U[updateUI]
-    U --> L[History list]
-    U --> T[Balance, income, expense]
-    L -->|delete| A
+    F[Transaction form] -->|createTransaction| S[(state + localStorage)]
+    BF[Budget form] -->|limits| S
+    S --> R[render]
+    M[Month filter] --> R
+    R --> T[Balance, income, expense, insight]
+    R --> C[Spending chart]
+    R --> BL[Budget progress]
+    R --> H[History list]
+    H -->|delete| S
+    H -->|Export CSV| X[budget-YYYY-MM.csv]
 ```
 
 <details>
 <summary><strong>Scope and known limitations</strong></summary>
 
-- Transactions live in memory only and are cleared when the page is reloaded.
-- Some income and expense labels in the history still show `$` instead of `₹`.
-- There are no categories, budgets or charts yet.
+- Data is stored in the current browser only; clearing site data or switching devices starts fresh (export to CSV to keep a copy).
+- Amounts are in Indian rupees; there is no multi-currency support.
+- Budgets are monthly limits per expense category; there are no recurring transactions yet.
 
 </details>
 
@@ -88,13 +99,22 @@ python -m http.server 8000
 
 Then open [http://localhost:8000](http://localhost:8000).
 
+**Run the tests** (Node.js 18 or newer, no install needed):
+
+```bash
+npm test
+```
+
 ## Project map
 
 ```text
 Buget-tracker-app/
-├── index.html   Layout: balance, summary, form, history
-├── style.css    Dark neon-green theme and responsive layout
-└── script.js    Transactions, totals, delete and validation
+├── index.html          Layout: balance, form, chart, budgets, history
+├── style.css           Dark neon-green theme and responsive layout
+├── js/budget.js        Pure logic: validation, totals, budgets, CSV
+├── js/app.js           UI: rendering, events, localStorage
+├── tests/              node:test suite for js/budget.js
+└── package.json        npm test script
 ```
 
 ## Creator
