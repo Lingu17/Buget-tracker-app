@@ -40,7 +40,7 @@ Most budgeting apps ask for an account and a setup wizard before you can log a s
 | **Saved automatically** | Transactions and budgets persist in `localStorage`, so a reload keeps your data. |
 | **Export** | Download the selected period as a CSV file for a spreadsheet. |
 | **Safe input** | Empty descriptions, zero or negative amounts, wrong categories and invalid dates are rejected with a clear message. |
-| **Accessible, responsive UI** | Labelled controls, keyboard focus styles and a layout that works on phones. |
+| **Accessible, responsive UI** | A clean light design with labelled controls, keyboard focus styles and a layout that works on phones. |
 
 ### A workflow you can follow
 
@@ -110,7 +110,7 @@ npm test
 ```text
 Buget-tracker-app/
 ├── index.html          Layout: balance, form, chart, budgets, history
-├── style.css           Dark neon-green theme and responsive layout
+├── style.css           Light theme and responsive layout
 ├── js/budget.js        Pure logic: validation, totals, budgets, CSV
 ├── js/app.js           UI: rendering, events, localStorage
 ├── tests/              node:test suite for js/budget.js
